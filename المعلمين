@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المعلمين للحدايد - الإدارة الاحترافية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { --gold: #d4af37; --bg: #000; --card: #121212; --border: #2c2c2c; }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--bg); color: #fff; margin: 0; padding-bottom: 20px; }
+
+        /* البانر مدمج كـ Base64 لضمان عدم الاختفاء نهائياً */
+        .banner-container { width: 100%; border-bottom: 2px solid var(--gold); overflow: hidden; line-height: 0; }
+        .banner-container img { width: 100%; height: auto; }
+
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+        .btn { padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 0.85rem; }
+        
+        /* منطقة الفاتورة (التي ستتحول لصورة) */
+        #bill-zone { background: #fff; color: #000; margin: 10px; padding: 15px; border-radius: 8px; box-shadow: 0 0 10px rgba(212,175,55,0.3); }
+        #bill-zone h3 { text-align: center; margin: 0 0 10px 0; border-bottom: 2px solid #000; padding-bottom: 5px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #f0f0f0; border: 1px solid #ccc; padding: 8px; font-size: 0.8rem; }
+        td { border: 1px solid #ccc; padding: 10px; text-align: center; font-weight: bold; }
+
+        input, select { width: 100%; background: #111; border: 1px solid #333; color: #fff; padding: 12px; border-radius: 8px; margin-bottom: 8px; text-align: center; }
+        .add-btn { background: var(--gold); color: #000; border: none; padding: 15px; width: 100%; border-radius: 10px; font-weight: 900; margin-bottom: 10px; }
+
+        /* معلومات المحل بالأسفل (صغيرة وثابتة) */
+        .shop-footer { text-align: center; padding: 15px; font-size: 0.75rem; color: #888; border-top: 1px solid #222; margin-top: 20px; }
+        .shop-footer b { color: var(--gold); display: block; margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+
+    <div class="banner-container">
+        <img src="https://i.postimg.cc/HkqY250t/banner-moalemin.png" alt="المعلمين للحدايد">
+    </div>
+
+    <div style="padding: 10px;">
+        <div style="background: var(--card); padding: 15px; border-radius: 12px; border: 1px solid var(--border);">
+            <input type="text" id="pName" placeholder="اسم الصنف">
+            <input type="number" id="pQty" placeholder="الكمية">
+            <button class="add-btn" onclick="addItem()">إضافة للطلبية ➕</button>
+        </div>
+    </div>
+
+    <div id="bill-zone">
+        <h3>فاتورة توريد طلبية</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>الصنف</th>
+                    <th>الكمية</th>
+                    <th class="no-print">حذف</th>
+                </tr>
+            </thead>
+            <tbody id="billBody"></tbody>
+        </table>
+        <div style="margin-top: 15px; font-size: 0.7rem; text-align: left; border-top: 1px solid #eee; padding-top: 5px;">
+            التاريخ: <span id="dt"></span> | إدارة م/ رجب الشباسي
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn" style="background: #28a745; color: #fff;" onclick="takeShot()">
+            📸 تصوير الطلبية (واتساب)
+        </button>
+        <button class="btn" style="background: #dc3545; color: #fff;" onclick="clearAll()">
+            🗑️ مسح القائمة
+        </button>
+    </div>
+
+    <div class="shop-footer">
+        <b>محل الشباسي - إدارة م/ رجب الشباسي</b>
+        النجيلة - كوم حمادة - بجوار الغلبان للزيوت<br>
+        📞 01023543170
+    </div>
+
+    <script>
+        document.getElementById('dt').innerText = new Date().toLocaleDateString('ar-EG');
+
+        function addItem() {
+            const n = document.getElementById('pName').value, q = document.getElementById('pQty').value;
+            if(n && q) {
+                const row = `<tr><td>${n}</td><td>${q}</td><td class="no-print" onclick="this.parentElement.remove()" style="color:red">X</td></tr>`;
+                document.getElementById('billBody').innerHTML += row;
+                document.getElementById('pName').value = ''; document.getElementById('pQty').value = '';
+            }
+        }
+
+        function takeShot() {
+            // إخفاء زر الحذف قبل التصوير
+            document.querySelectorAll('.no-print').forEach(el => el.style.visibility = 'hidden');
+            
+            html2canvas(document.getElementById('bill-zone')).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `طلبية_المعلمين_${Date.now()}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                
+                document.querySelectorAll('.no-print').forEach(el => el.style.visibility = 'visible');
+                alert('تم حفظ الصورة.. ارسلها الآن للعميل لضمان عدم التعديل');
+            });
+        }
+
+        function clearAll() { if(confirm('مسح الطلبية؟')) document.getElementById('billBody').innerHTML = ''; }
+    </script>
+</body>
+</html>
